@@ -1,0 +1,1 @@
+python dummygen.pyz generate decrypted --udk "C:\UDK\RLMM\UDKGame\Script" --comments "C:\UDK\RLMM\UDKGame\Script\TAGame.u" "C:\UDK\RLMM\UDKGame\Script\ProjectX.u" "C:\UDK\RLMM\UDKGame\Script\AKAudio.u" --filter game_classes.csv -o generated_filtered 2>&1 | Tee-Object generate.log
