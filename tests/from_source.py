@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-sys.path[:0] = [str(Path(__file__).parents[1]), str(Path(__file__).parent)]
+sys.path[:0] = [str(Path(__file__).parents[2]), str(Path(__file__).parent)]          # the folder that dummygen is in, and this one
 from declarations import read, strip
 
 from dummygen.__main__ import packages

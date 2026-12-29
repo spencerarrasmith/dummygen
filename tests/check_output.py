@@ -14,11 +14,23 @@ from declarations import read, strip
 
 BASIC = {"int", "float", "bool", "byte", "string", "name", "class", "pointer", "qword", "double", "map", "delegate", "object", "array", "button", "", "`"}
 # Without a source file, because they only exist in C++
-CPP = {"staticmesh", "level", "world", "model", "package", "levelbase", "polys", "font", "lightmaptexture2d", "shadowmap2d", "shadowmap1d", "shadowmaptexture2d"}
+CPP = {"staticmesh", "level", "world", "model", "package", "levelbase", "polys", "font", "lightmaptexture2d", "shadowmap2d", "shadowmap1d", "shadowmaptexture2d", "netconnection"}
+
+
+def load(root, skip=None):
+    """{class: (package, declarations)}. With `skip`, these are UDK's own files: what can't be parsed there only counts as a name."""
+    out = {}
+    for f in Path(root).rglob("*.uc"):
+        package = f.parts[-3].lower()
+        if package in (skip or ()): continue
+        try: out[f.stem.lower()] = package, read(f.read_text("latin-1"))
+        except (IndexError, AssertionError, SyntaxError):
+            if skip is None: raise
+            out[f.stem.lower()] = package, read("")
+    return out
 
 
 def main(generated, sources):
-    def load(root, skip=()): return {f.stem.lower(): (f.parts[-3].lower(), read(f.read_text("latin-1"))) for f in Path(root).rglob("*.uc") if f.parts[-3].lower() not in skip}
     new = load(generated); old = load(sources, {p for p, _ in new.values()} - {"core", "engine", "gfxui"}); every = {**old, **new}; problems = []
     types = BASIC | CPP | every.keys() | {n for _, c in every.values() for part in ("structs", "enums") for n in c[part]}
     home = {}

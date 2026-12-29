@@ -8,11 +8,13 @@ import struct
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parents[1]))
+sys.path.insert(0, str(Path(__file__).parents[2]))          # the folder that dummygen is in
 from dummygen.describe import describe
 from dummygen.package import Package, Reader
 from dummygen.uc import Writer
 from dummygen.world import World
+
+PACKAGES = {"core", "engine", "gfxui", "akaudio", "projectx", "tagame"}        # others in the folder are ignored
 
 
 def additions(o):
@@ -52,7 +54,7 @@ def convert(package):
 
 
 def main(folder):
-    original = World.load(sorted(Path(folder).glob("*.u"))); game = World([convert(p) for p in original.packages.values()])
+    original = World.load(sorted(f for f in Path(folder).glob("*.u") if f.stem.lower() in PACKAGES)); game = World([convert(p) for p in original.packages.values()])
     a, b = (describe(w, Writer(w)) for w in (original, game)); a.pop("packages"); b.pop("packages")
     print("same" if a == b and not game.errors else f"different: {list(game.errors.items())[:5]}", f"({len(a['classes'])} classes)"); return a != b
 

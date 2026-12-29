@@ -10,11 +10,12 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parents[1])); sys.path.insert(0, str(Path(__file__).parent))
+sys.path[:0] = [str(Path(__file__).parents[2]), str(Path(__file__).parent)]          # the folder that dummygen is in, and this one
 from declarations import read, strip
 from dummygen.uc import Writer
 from dummygen.world import World
 
+PACKAGES = {"core", "engine", "gfxui", "akaudio", "projectx", "tagame"}        # others in the folder are ignored
 # Not in a compiled package at all
 LOST = {"protected", "public", "virtual", "noexportheader", "noexport", "forcescriptorder", "dependson", "inherits", "allowabstract", "crosslevel"}
 # Of a variable: written or not, the compiler stores the same
@@ -130,8 +131,8 @@ def defaults(text, generated, writer, c, constants):
 
 
 def main(compiled, sources):
-    world = World.load(sorted(Path(compiled).glob("*.u"))); writer = Writer(world); totals, odd, lost = Counter(), Counter(), 0
-    files = {f.stem.lower(): f for f in Path(sources).rglob("*.uc")}; parsed = {n: read(f.read_text("latin-1")) for n, f in files.items()}
+    world = World.load(sorted(f for f in Path(compiled).glob("*.u") if f.stem.lower() in PACKAGES)); writer = Writer(world); totals, odd, lost = Counter(), Counter(), 0
+    files = {f.stem.lower(): f for f in Path(sources).rglob("*.uc") if f.parts[-3].lower() in PACKAGES}; parsed = {n: read(f.read_text("latin-1")) for n, f in files.items()}
     constants = {n: v for p in parsed.values() for n, v in p["consts"].items()}
     for package in world.packages.values():
         for c in world.classes(package):

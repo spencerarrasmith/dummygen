@@ -69,6 +69,14 @@ python -m dummygen generate $Game --udk $Reference --comments $Comments --filter
 
 `generate.log` names every class that the filter removes, the settings that are gone because of it, and whatever couldn't be written.
 
+To look for mistakes before UDK does, which is optional:
+
+```powershell
+python "$Repo\tests\check_output.py" $Generated $Src
+```
+
+It lists types that don't exist, wrong compile orders and the like. The last line should say `0 problems`.
+
 ## 4. Install them in UDK
 
 Close UDK first. This deletes three folders and all of dummygen's earlier files from `$Src`, so keep a copy if you've changed anything in there.
@@ -181,5 +189,27 @@ The JSON has everything the game has, whether UDK knows it or not. The filter do
 | `describe.py` | JSON, and the comparison of two versions |
 
 What Rocket League stores differently is marked with `licensee` in `package.py` and `script.py`.
+
+## Tests
+
+For changes to the tool itself. They use `$Repo`, `$Work`, `$Reference`, `$Filter` and `$Generated` from step 1, and the sources that the scripts in `$Reference` were compiled from:
+
+```powershell
+$ReferenceSrc = "C:\UDK\RLMM\Development\Src"
+
+python "$Repo\tests\roundtrip.py" $Reference $ReferenceSrc
+python "$Repo\tests\as_rocket_league.py" $Reference
+python "$Repo\tests\check_output.py" $Generated $ReferenceSrc
+python "$Repo\tests\from_source.py" $Generated $Reference $Filter "$Work\from_source"
+```
+
+| Script | What it does | Good if it ends with |
+|---|---|---|
+| `roundtrip.py` | Generates UDK's own classes and the older dummy classes again, and compares them with their sources | `unexplained: none` |
+| `as_rocket_league.py` | Rewrites the same packages in the game's layout, and checks that the same comes out | `same` |
+| `check_output.py` | Looks in generated classes for what UDK would refuse | `0 problems` |
+| `from_source.py` | Tries a list on classes that were generated earlier, without the game's packages. Default values are left out. Generate them without `--filter` first, so that all classes are there. | the counts, with empty lists of orphans and circles |
+| `declarations.py` | Reads UnrealScript for the others. It isn't a test itself. | |
+| `pack.py` | Makes `dummygen.pyz`, the whole tool in one file, for a computer without this repository. Run it as `python dummygen.pyz generate ...`. | |
 
 The format of the game's packages comes from [UELib](https://github.com/EliotVU/Unreal-Library) by Eliot van Uytfanghe and [Martinn's fork](https://github.com/Martinii89/Unreal-Library) of it.
